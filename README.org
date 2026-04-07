@@ -1,0 +1,100 @@
+#+TITLE: vjump.el — Visual Jump Tree
+#+AUTHOR: JNSFilipe
+#+LANGUAGE: en
+
+* Overview
+
+~vjump.el~ is a single-file Emacs package that maintains a session-scoped
+jump history as a *tree* and visualises it with the same horizontal UI as
+[[https://github.com/casouri/vundo][vundo]].
+
+Going back and then jumping elsewhere creates a branch — the discarded
+"future" is preserved, never lost.
+
+#+begin_example
+○──○──○──○
+│     └──●  ← current position (bar.py:93)
+└──○──○
+#+end_example
+
+* Features
+
+- Tree-shaped jump history (never discards old branches)
+- vundo-style horizontal visualizer with Unicode glyphs
+- Live jumping: the originating window follows you as you navigate the tree
+- Three detection layers: ~push-mark~ advice, large cursor movements (>10 lines), buffer switches
+- Session-only (no persistence by design)
+- Single file, no external dependencies
+
+* Requirements
+
+- Emacs 28.1+
+
+* Installation
+
+** With ~use-package~ and ~package-vc~ (Emacs 29+)
+
+#+begin_src emacs-lisp
+(use-package vjump
+  :vc (:url "https://github.com/JNSFilipe/vjump" :rev :newest)
+  :config
+  (vjump-mode 1)
+  :bind (("C-x j" . vjump-visualize)))
+#+end_src
+
+** Manual
+
+Clone the repo and add it to your load path:
+
+#+begin_src emacs-lisp
+(add-to-list 'load-path "/path/to/vjump")
+(require 'vjump)
+(vjump-mode 1)
+(global-set-key (kbd "C-x j") #'vjump-visualize)
+#+end_src
+
+* Usage
+
+Enable tracking globally:
+
+#+begin_src emacs-lisp
+(vjump-mode 1)
+#+end_src
+
+Then call ~M-x vjump-visualize~ (or your keybinding) to open the tree.
+
+** Tree buffer keys
+
+| Key       | Action                        |
+|-----------+-------------------------------|
+| ~f~ / ~→~ | Forward to first child        |
+| ~b~ / ~←~ | Backward to parent            |
+| ~n~ / ~↓~ | Next sibling                  |
+| ~p~ / ~↑~ | Previous sibling              |
+| ~a~       | Back to nearest branch point  |
+| ~e~       | Forward to tip of branch      |
+| ~q~ / ~C-g~ | Quit (roll back to entry point) |
+| ~RET~     | Confirm and close             |
+
+** Public commands
+
+| Command             | Description                              |
+|---------------------+------------------------------------------|
+| ~vjump-visualize~   | Open the ~*vjump-tree*~ side window      |
+| ~vjump-go-back~     | Tree-aware C-o (move to parent node)     |
+| ~vjump-go-forward~  | Tree-aware C-i (move to newest child)    |
+
+* Customization
+
+| Variable                   | Default    | Description                              |
+|----------------------------+------------+------------------------------------------|
+| ~vjump-distance-threshold~ | ~10~       | Lines of movement counted as a jump      |
+| ~vjump-window-max-height~  | ~3~        | Maximum height of the side window        |
+| ~vjump-window-side~        | ~'bottom~  | Side where the window appears            |
+| ~vjump-roll-back-on-quit~  | ~t~        | Roll back on ~q~ (vs. stay)              |
+| ~vjump-glyph-alist~        | Unicode    | Tree drawing characters                  |
+
+* License
+
+GPL-3.0-or-later. The draw engine is a port of
+[[https://github.com/casouri/vundo][vundo]] by Yuan Fu (casouri), used under the same license.
